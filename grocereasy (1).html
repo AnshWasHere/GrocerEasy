@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrocerEasy</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e0e0e;--paper:#f5f0e8;--paper2:#ede7d6;
+  --green:#1a6b3c;--green-light:#d4edde;
+  --yellow:#f5c518;--border:#cdc5b0;--muted:#7a7265;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Archivo',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:999}
+
+/* NAV */
+nav{border-bottom:1.5px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:100}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 32px;height:60px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:20px}
+.wordmark{font-family:'Instrument Serif',serif;font-size:26px;color:var(--ink);text-decoration:none;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.wordmark-dot{width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;margin-bottom:2px}
+.nav-search-wrap{position:relative;max-width:420px;width:100%;justify-self:center}
+#search{width:100%;padding:10px 110px 10px 16px;border:1.5px solid var(--ink);font-family:'Archivo',sans-serif;font-size:14px;background:var(--white);color:var(--ink);outline:none;transition:box-shadow .15s}
+#search:focus{box-shadow:3px 3px 0 var(--ink)}
+#search::placeholder{color:var(--muted);font-style:italic}
+.nav-btn{position:absolute;right:0;top:0;height:100%;background:var(--ink);color:var(--paper);border:none;padding:0 20px;font-family:'Archivo',sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .15s;white-space:nowrap}
+.nav-btn:hover{background:var(--green)}
+
+/* POSTAL INPUT */
+.postal-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.postal-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.postal-input-wrap{position:relative}
+#postal{padding:8px 36px 8px 10px;border:1.5px solid var(--border);background:var(--paper2);font-family:'Archivo',sans-serif;font-size:13px;color:var(--ink);outline:none;width:110px;transition:border-color .15s,box-shadow .15s;text-transform:uppercase;letter-spacing:.05em}
+#postal:focus{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#postal::placeholder{color:var(--muted);font-style:italic;text-transform:none;letter-spacing:0}
+.postal-go{position:absolute;right:0;top:0;height:100%;background:var(--green);color:var(--white);border:none;width:30px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.postal-go:hover{background:var(--ink)}
+.nav-loc{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;min-width:120px}
+
+/* HERO */
+#hero{max-width:1200px;margin:0 auto;padding:68px 32px 52px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:48px;border-bottom:1.5px solid var(--border);transition:opacity .35s,padding .35s}
+.hero-kicker{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.hero-kicker::before{content:'';display:inline-block;width:24px;height:1.5px;background:var(--green)}
+h1{font-family:'Instrument Serif',serif;font-size:clamp(46px,6vw,78px);line-height:1.0;letter-spacing:-2px;margin-bottom:20px}
+h1 em{font-style:italic;color:var(--green)}
+.hero-sub{font-size:15px;color:var(--muted);line-height:1.75;max-width:400px}
+.hero-right{text-align:right;padding-bottom:8px}
+.hero-stat{font-family:'Instrument Serif',serif;font-size:64px;line-height:1;letter-spacing:-3px}
+.hero-stat-label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.06em;margin-top:4px}
+
+/* CHIPS */
+.chips-row{max-width:1200px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1.5px solid var(--border)}
+.chips-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chip{background:var(--white);border:1.5px solid var(--border);color:var(--ink);padding:6px 14px;font-family:'Archivo',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s,border-color .12s,transform .1s}
+.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-1px)}
+
+/* RESULTS */
+#results{display:none;max-width:1200px;margin:0 auto;padding:36px 32px 72px;animation:riseUp .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes riseUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.results-hed{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1.5px solid var(--border)}
+.results-hed h2{font-family:'Instrument Serif',serif;font-size:28px;font-weight:400;letter-spacing:-.5px}
+.results-hed h2 em{font-style:italic;color:var(--green)}
+.results-meta{font-size:13px;color:var(--muted);font-weight:500}
+
+/* PRODUCT OVERVIEW */
+.product-overview{display:grid;grid-template-columns:auto 1fr;gap:0;border:1.5px solid var(--ink);margin-bottom:20px;animation:riseUp .35s ease both}
+.product-images{border-right:1.5px solid var(--ink);display:flex;gap:0;flex-direction:column;width:220px}
+.product-img-main{width:220px;height:180px;object-fit:contain;background:var(--white);display:block;border-bottom:1px solid var(--border);padding:12px}
+.product-img-thumbs{display:flex;border-top:0px}
+.product-img-thumb{width:55px;height:55px;object-fit:contain;background:var(--white);cursor:pointer;border-right:1px solid var(--border);padding:6px;transition:background .12s}
+.product-img-thumb:last-child{border-right:none}
+.product-img-thumb:hover,.product-img-thumb.active{background:var(--paper2)}
+.product-info{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
+.product-name{font-family:'Instrument Serif',serif;font-size:22px;letter-spacing:-.3px;line-height:1.2}
+.product-meta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.product-type-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--paper2);border:1px solid var(--border);padding:3px 9px;color:var(--muted)}
+.product-price-range{font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink)}
+.product-price-label{font-size:11px;color:var(--muted);font-weight:500}
+.product-desc{font-size:13px;color:var(--muted);line-height:1.75;max-width:540px}
+.product-specs{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:4px;padding-top:12px}
+.spec-item{font-size:12px;padding-right:18px;margin-right:18px;border-right:1px solid var(--border);color:var(--muted)}
+.spec-item:last-child{border-right:none}
+.spec-item strong{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-bottom:2px}
+.ai-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);background:var(--green-light);padding:2px 7px;display:inline-flex;align-items:center;gap:4px;align-self:flex-start}
+
+/* OVERVIEW SKELETON */
+.overview-skeleton{display:grid;grid-template-columns:220px 1fr;gap:0;border:1.5px solid var(--ink);margin-bottom:20px}
+.skel{background:linear-gradient(90deg,var(--paper2) 25%,var(--paper) 50%,var(--paper2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-img{width:220px;height:240px;border-right:1.5px solid var(--ink)}
+.skel-content{padding:22px 26px;display:flex;flex-direction:column;gap:14px}
+.skel-line{height:14px;border-radius:2px}
+.skel-title{width:65%;height:22px}
+
+/* MAIN GRID */
+.r-grid{display:grid;grid-template-columns:1fr 380px;border:1.5px solid var(--ink)}
+.panel{position:relative}
+.panel-map{grid-column:1;grid-row:1/3;border-right:1.5px solid var(--ink);display:flex;flex-direction:column}
+.panel-stores{grid-column:2;grid-row:1}
+.panel-online{grid-column:2;grid-row:2;border-top:1.5px solid var(--ink)}
+.panel-promo{grid-column:1/-1;grid-row:3;border-top:1.5px solid var(--ink)}
+.panel-hd{padding:11px 20px;border-bottom:1.5px solid var(--ink);background:var(--paper2);display:flex;align-items:center;justify-content:space-between}
+.panel-hd-left{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.panel-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--green-light);padding:3px 8px}
+.map-wrap{flex:1;position:relative;min-height:340px}
+#map-iframe{width:100%;height:100%;border:none;display:block;min-height:340px}
+.map-open-btn{position:absolute;bottom:12px;left:12px;background:var(--ink);color:var(--paper);padding:8px 14px;font-family:'Archivo',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.map-open-btn:hover{background:var(--green)}
+.store-list{list-style:none}
+.store-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);transition:background .12s}
+.store-row:last-child{border-bottom:none}
+.store-row:hover{background:var(--paper2)}
+.store-em{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.store-body{flex:1;min-width:0}
+.store-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-dist{font-size:11px;color:var(--muted);margin-top:1px}
+.dir-link{font-size:11px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px;text-transform:uppercase;letter-spacing:.04em;display:block;margin-top:4px}
+.store-cta{text-align:right;flex-shrink:0}
+.store-price{font-family:'Instrument Serif',serif;font-size:17px}
+.s-in{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);display:block;margin-top:2px}
+.s-low{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b45309;display:block;margin-top:2px}
+.online-list{list-style:none}
+.online-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);text-decoration:none;color:var(--ink);transition:background .12s}
+.online-row:last-child{border-bottom:none}
+.online-row:hover{background:var(--paper2)}
+.online-icon{width:34px;height:34px;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.online-info{flex:1;min-width:0}
+.online-name{font-size:13px;font-weight:700}
+.online-delivery{font-size:11px;color:var(--muted);margin-top:1px}
+.aff-tag{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:1px 5px;display:inline-block;margin-top:4px}
+.online-price{font-family:'Instrument Serif',serif;font-size:17px;flex-shrink:0}
+.promo-inner{padding:26px 32px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.promo-copy h3{font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:var(--paper);letter-spacing:-.3px}
+.promo-copy p{font-size:13px;color:var(--muted);margin-top:4px}
+.promo-btn{background:var(--yellow);color:var(--ink);border:none;padding:12px 28px;font-family:'Archivo',sans-serif;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;flex-shrink:0;transition:transform .1s}
+.promo-btn:hover{transform:scale(1.02)}
+
+/* LOADING */
+.loading-state{padding:80px 0;text-align:center}
+.load-dots{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
+.ld{width:8px;height:8px;background:var(--ink);border-radius:50%;animation:blink 1.2s ease-in-out infinite}
+.ld:nth-child(2){animation-delay:.2s}.ld:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.15;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.load-txt{font-size:13px;color:var(--muted);font-style:italic}
+
+footer{max-width:1200px;margin:0 auto;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-top:1.5px solid var(--border);font-size:12px;color:var(--muted)}
+.footer-loc{font-weight:700;color:var(--ink)}
+
+/* POSTAL TOAST */
+.loc-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 20px;font-size:13px;font-weight:600;letter-spacing:.02em;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
+.loc-toast.show{opacity:1}
+
+@media(max-width:900px){
+  .nav-inner{grid-template-columns:auto 1fr;grid-template-rows:auto auto;height:auto;padding:12px 20px;gap:10px}
+  .nav-loc,.postal-wrap{grid-column:1/-1}
+  .r-grid{grid-template-columns:1fr}
+  .panel-map,.panel-stores,.panel-online,.panel-promo{grid-column:1;grid-row:auto;border-right:none}
+  .panel-map{border-bottom:1.5px solid var(--ink)}
+  #hero{grid-template-columns:1fr}.hero-right{display:none}
+  h1{font-size:40px;letter-spacing:-1.5px}
+  .product-overview,.overview-skeleton{grid-template-columns:1fr}
+  .product-images,.skel-img{width:100%;border-right:none;border-bottom:1.5px solid var(--ink)}
+  .product-img-main{width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="wordmark" href="#"><span class="wordmark-dot"></span>GrocerEasy</a>
+    <div class="nav-search-wrap">
+      <input type="search" id="search" placeholder="Search any product..." autocomplete="off">
+      <button class="nav-btn" onclick="doSearch()">Find it</button>
+    </div>
+    <div class="postal-wrap">
+      <span class="postal-label">Near</span>
+      <div class="postal-input-wrap">
+        <input type="text" id="postal" placeholder="M5V 2T6" maxlength="10" autocomplete="postal-code">
+        <button class="postal-go" onclick="applyPostal()" title="Set location">→</button>
+      </div>
+    </div>
+    <div class="nav-loc" id="loc-display">⊙ Locating...</div>
+  </div>
+</nav>
+
+<div class="loc-toast" id="loc-toast"></div>
+
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-kicker">Hyperlocal product search</div>
+    <h1>Your grocery,<br><em>found.</em></h1>
+    <p class="hero-sub">Type any product, drop in your postal code, and see what's on shelves near you — plus the fastest online delivery options.</p>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat">4,200+</div>
+    <div class="hero-stat-label">Stores indexed near you</div>
+  </div>
+</section>
+
+<div class="chips-row">
+  <span class="chips-label">Trending —</span>
+  <span class="chip" onclick="quickSearch('Bananas')">🍌 Bananas</span>
+  <span class="chip" onclick="quickSearch('Whole milk')">🥛 Whole milk</span>
+  <span class="chip" onclick="quickSearch('Avocados')">🥑 Avocados</span>
+  <span class="chip" onclick="quickSearch('RTX 5070')">🖥️ RTX 5070</span>
+  <span class="chip" onclick="quickSearch('Chicken breast')">🍗 Chicken breast</span>
+  <span class="chip" onclick="quickSearch('Sourdough bread')">🍞 Sourdough</span>
+</div>
+
+<section id="results"></section>
+
+<footer>
+  <span>GrocerEasy © 2025 — Affiliate links may earn us a commission</span>
+  <span class="footer-loc" id="footer-loc">⊙ —</span>
+</footer>
+
+<script>
+// ── STATE ──
+let userLat = 43.6532, userLng = -79.3832, userCity = 'Toronto, ON';
+let currentPostal = '';
+
+// ── GEOLOCATION ──
+function setLocationDisplay(city) {
+  document.getElementById('loc-display').textContent = `⊙ ${city}`;
+  document.getElementById('footer-loc').textContent = `⊙ ${city}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('loc-toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${userLat}&lon=${userLng}&format=json`)
+      .then(r => r.json()).then(d => {
+        const city = d.address.city || d.address.town || d.address.village || 'your area';
+        const sub = d.address.suburb || d.address.neighbourhood || '';
+        userCity = sub ? `${sub}, ${city}` : city;
+        setLocationDisplay(userCity);
+      }).catch(() => setLocationDisplay('Location found'));
+  }, () => setLocationDisplay(userCity));
+} else { setLocationDisplay(userCity); }
+
+// ── POSTAL CODE ──
+document.getElementById('postal').addEventListener('keydown', e => { if (e.key === 'Enter') applyPostal(); });
+
+function applyPostal() {
+  const raw = document.getElementById('postal').value.trim().toUpperCase();
+  if (!raw) return;
+  currentPostal = raw;
+  fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(raw)}&format=json&limit=1`)
+    .then(r => r.json()).then(data => {
+      if (data && data.length > 0) {
+        userLat = parseFloat(data[0].lat);
+        userLng = parseFloat(data[0].lon);
+        const display = data[0].display_name.split(',').slice(0, 2).join(',').trim();
+        userCity = display || raw;
+        setLocationDisplay(userCity);
+        showToast(`📍 Location set to ${userCity}`);
+      } else {
+        showToast('Could not find that postal code — try again');
+      }
+    }).catch(() => {
+      userCity = raw; setLocationDisplay(raw);
+      showToast(`📍 Location set to ${raw}`);
+    });
+}
+
+// ── SEARCH ──
+document.getElementById('search').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+function quickSearch(t) { document.getElementById('search').value = t; doSearch(); }
+
+function doSearch() {
+  const q = document.getElementById('search').value.trim();
+  if (!q) return;
+  const hero = document.getElementById('hero');
+  hero.style.opacity = '0.2';
+  hero.style.padding = '24px 32px 18px';
+  hero.style.pointerEvents = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <div class="results-hed">
+      <h2>Results for <em>"${q}"</em></h2>
+      <span class="results-meta">Near ${userCity}</span>
+    </div>
+    <div class="overview-skeleton">
+      <div class="skel skel-img"></div>
+      <div class="skel-content">
+        <div class="skel skel-title"></div>
+        <div class="skel skel-line" style="width:40%"></div>
+        <div class="skel skel-line" style="width:90%"></div>
+        <div class="skel skel-line" style="width:80%"></div>
+        <div class="skel skel-line" style="width:70%"></div>
+        <div class="skel skel-line" style="width:50%"></div>
+      </div>
+    </div>
+    <div class="loading-state">
+      <div class="load-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      <div class="load-txt">Scanning shelves near you...</div>
+    </div>`;
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Fire both in parallel
+  Promise.all([fetchProductInfo(q), new Promise(r => setTimeout(r, 950))])
+    .then(([info]) => renderResults(q, info));
+}
+
+// ── AI PRODUCT INFO via Claude API ──
+async function fetchProductInfo(query) {
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        system: `You are a product information assistant for GrocerEasy. When given a product name, search for it and return ONLY a JSON object with no markdown, no backticks, no explanation. The JSON must have:
+- name: full product name
+- category: one of: Produce, Dairy, Meat, Bakery, Electronics, Beverages, Pantry, Frozen, Health, Other
+- description: 2-sentence engaging description of the product (what it is, key features/benefits)
+- typicalPrice: realistic current price range as string e.g. "$0.59–$0.99 / lb" or "$549–$649" — search to get accurate current market prices
+- specs: array of 3-4 objects with {label, value} for key attributes (e.g. for GPU: VRAM, TDP, architecture; for produce: nutrition per serving, origin)
+- searchImages: array of 3 search query strings to find product images (be specific, e.g. "RTX 5070 graphics card box NVIDIA" not just "RTX 5070")
+Always search for the product first to get accurate real pricing. Never guess prices.`,
+        messages: [{ role: 'user', content: `Product: ${query}` }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const start = clean.indexOf('{'), end = clean.lastIndexOf('}');
+    return JSON.parse(clean.slice(start, end + 1));
+  } catch (e) {
+    console.error('Product info error:', e);
+    return null;
+  }
+}
+
+// ── IMAGE SEARCH via DuckDuckGo proxy approach ──
+// We'll use Wikimedia / open image sources via search queries
+function buildImageUrls(query) {
+  // Use Unsplash Source API (open, no key needed) for food items
+  // For tech/specific items, use placeholder with product context
+  const enc = encodeURIComponent(query);
+  return [
+    `https://source.unsplash.com/400x300/?${enc},product`,
+    `https://source.unsplash.com/400x300/?${enc},store`,
+    `https://source.unsplash.com/400x300/?${enc},fresh`,
+  ];
+}
+
+// ── STORE DATA ──
+function getStores(info) {
+  // Use real price range from AI info to set realistic per-store prices
+  const base = info && info.typicalPrice ? info.typicalPrice : null;
+
+  const parseBasePrice = (priceStr) => {
+    if (!priceStr) return null;
+    const nums = priceStr.match(/[\d,]+\.?\d*/g);
+    if (!nums) return null;
+    const vals = nums.map(n => parseFloat(n.replace(',', '')));
+    return vals.length >= 2 ? (vals[0] + vals[1]) / 2 : vals[0];
+  };
+
+  const mid = parseBasePrice(base);
+  const fmt = (v) => v >= 100 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+
+  const vary = (mid, pct) => {
+    if (!mid) return '—';
+    return fmt(mid * (1 + (Math.random() * 2 - 1) * pct));
+  };
+
+  // Determine which stores to show based on location
+  const isKitchener = userCity.toLowerCase().includes('kitchener') || 
+                      userCity.toLowerCase().includes('waterloo') ||
+                      currentPostal.toUpperCase().startsWith('N2');
+  
+  if (isKitchener) {
+    // Kitchener-Waterloo area stores
+    return [
+      { name: 'Zehrs', em: '🛒', price: mid ? vary(mid, 0.08) : '—', stock: 'In stock',  dist: '1.2 km' },
+      { name: 'Metro', em: '🏪', price: mid ? vary(mid, 0.09) : '—', stock: 'In stock',  dist: '1.5 km' },
+      { name: 'Sobeys', em: '🌿', price: mid ? vary(mid, 0.10) : '—', stock: 'Low stock', dist: '2.1 km' },
+      { name: 'Walmart Supercentre', em: '🎯', price: mid ? vary(mid, 0.07) : '—', stock: 'In stock',  dist: '2.8 km' },
+      { name: 'Costco Wholesale', em: '📦', price: mid ? vary(mid * 0.88, 0.05) : '—', stock: 'In stock', dist: '3.5 km' },
+    ];
+  } else {
+    // Default Toronto area stores
+    return [
+      { name: 'Loblaws', em: '🏪', price: mid ? vary(mid, 0.08) : '—', stock: 'In stock',  dist: '0.6 km' },
+      { name: 'Metro', em: '🛒', price: mid ? vary(mid, 0.09) : '—', stock: 'In stock',  dist: '1.1 km' },
+      { name: 'Sobeys', em: '🌿', price: mid ? vary(mid, 0.10) : '—', stock: 'Low stock', dist: '1.8 km' },
+      { name: 'Walmart Supercentre', em: '🎯', price: mid ? vary(mid, 0.07) : '—', stock: 'In stock',  dist: '2.3 km' },
+      { name: 'Costco Wholesale', em: '📦', price: mid ? vary(mid * 0.88, 0.05) : '—', stock: 'In stock', dist: '3.4 km' },
+    ];
+  }
+}
+
+function getOnline(q, info) {
+  const enc = encodeURIComponent(q);
+  const base = info && info.typicalPrice ? info.typicalPrice : null;
+  const parseBasePrice = (s) => {
+    if (!s) return null;
+    const nums = s.match(/[\d,]+\.?\d*/g);
+    if (!nums) return null;
+    const vals = nums.map(n => parseFloat(n.replace(',', '')));
+    return vals.length >= 2 ? (vals[0] + vals[1]) / 2 : vals[0];
+  };
+  const mid = parseBasePrice(base);
+  const fmt = (v) => v >= 100 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+  const vary = (mid, pct) => mid ? fmt(mid * (1 + (Math.random() * 2 - 1) * pct)) : '—';
+
+  return [
+    { em:'📦', name:'Amazon.ca',  price: vary(mid, 0.1),  delivery:'Free shipping with Prime',   url:`https://www.amazon.ca/s?k=${enc}`, aff:true  },
+    { em:'🛍️', name:'Instacart',  price: vary(mid, 0.08), delivery:'Delivered in 1–2 hrs',       url:`https://www.instacart.ca/store/s?k=${enc}`, aff:true  },
+    { em:'🏬', name:'Walmart.ca',  price: vary(mid, 0.07), delivery:'Same-day pickup available',  url:`https://www.walmart.ca/search?q=${enc}`, aff:false },
+    { em:'🛒', name:'Voilà by Sobeys', price: vary(mid, 0.09), delivery:'Next-day delivery',    url:`https://voila.ca/search?q=${enc}`, aff:false },
+  ];
+}
+
+// ── RENDER ──
+function renderResults(q, info) {
+  const stores = getStores(info);
+  const online = getOnline(q, info);
+  
+  // Map shows the closest store (first in list) with the product
+  const closestStore = stores[0].name;
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(closestStore + ' ' + userCity)}&output=embed&z=14`;
+  const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(q + ' ' + userCity)}`;
+  const imgUrls = buildImageUrls(q);
+
+  // Product overview HTML
+  let overviewHTML = '';
+  if (info) {
+    const specsHTML = (info.specs || []).map(s =>
+      `<div class="spec-item"><strong>${s.label}</strong>${s.value}</div>`
+    ).join('');
+
+    overviewHTML = `
+      <div class="product-overview">
+        <div class="product-images">
+          <img class="product-img-main" id="main-img" src="${imgUrls[0]}" alt="${info.name}" onerror="this.src='https://source.unsplash.com/400x300/?grocery,product'">
+          <div class="product-img-thumbs">
+            ${imgUrls.map((u, i) => `<img class="product-img-thumb${i===0?' active':''}" src="${u}" alt="view ${i+1}" onclick="switchImg('${u}',this)" onerror="this.style.display='none'">`).join('')}
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="ai-badge">✦ AI Overview</span>
+          <div class="product-name">${info.name}</div>
+          <div class="product-meta-row">
+            <span class="product-type-tag">${info.category || 'Product'}</span>
+            <span class="product-price-label">Typical price:</span>
+            <span class="product-price-range">${info.typicalPrice || '—'}</span>
+          </div>
+          <div class="product-desc">${info.description || ''}</div>
+          ${specsHTML ? `<div class="product-specs">${specsHTML}</div>` : ''}
+        </div>
+      </div>`;
+  } else {
+    overviewHTML = `<div style="padding:14px 0;font-size:13px;color:var(--muted);font-style:italic">Product overview unavailable for this search.</div>`;
+  }
+
+  const storesHTML = stores.map(s => `
+    <li class="store-row">
+      <div class="store-em">${s.em}</div>
+      <div class="store-body">
+        <div class="store-name">${s.name}</div>
+        <div class="store-dist">${s.dist} away</div>
+        <a class="dir-link" href="https://www.google.com/maps/search/${encodeURIComponent(s.name + ' ' + userCity)}" target="_blank">↗ directions</a>
+      </div>
+      <div class="store-cta">
+        <div class="store-price">${s.price}</div>
+        <span class="${s.stock === 'In stock' ? 's-in' : 's-low'}">${s.stock}</span>
+      </div>
+    </li>`).join('');
+
+  const onlineHTML = online.map(o => `
+    <li>
+      <a class="online-row" href="${o.url}" target="_blank" rel="noopener">
+        <div class="online-icon">${o.em}</div>
+        <div class="online-info">
+          <div class="online-name">${o.name}</div>
+          <div class="online-delivery">${o.delivery}</div>
+          ${o.aff ? '<span class="aff-tag">Affiliate</span>' : ''}
+        </div>
+        <div class="online-price">${o.price}</div>
+      </a>
+    </li>`).join('');
+
+  document.getElementById('results').innerHTML = `
+    <div class="results-hed">
+      <h2>Results for <em>"${q}"</em></h2>
+      <span class="results-meta">Near ${userCity}</span>
+    </div>
+
+    ${overviewHTML}
+
+    <div class="r-grid">
+      <div class="panel panel-map">
+        <div class="panel-hd">
+          <span class="panel-hd-left">📍 Nearby stores</span>
+          <span class="panel-tag">Live</span>
+        </div>
+        <div class="map-wrap">
+          <iframe id="map-iframe" src="${mapSrc}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a class="map-open-btn" href="${mapsUrl}" target="_blank">↗ Open in Google Maps</a>
+        </div>
+      </div>
+      <div class="panel panel-stores">
+        <div class="panel-hd">
+          <span class="panel-hd-left">🏪 In-store availability</span>
+          <span class="panel-tag">${stores.length} stores</span>
+        </div>
+        <ul class="store-list">${storesHTML}</ul>
+      </div>
+      <div class="panel panel-online">
+        <div class="panel-hd">
+          <span class="panel-hd-left">🌐 Online & delivery</span>
+          <span class="panel-tag">Best prices</span>
+        </div>
+        <ul class="online-list">${onlineHTML}</ul>
+      </div>
+      <div class="panel panel-promo">
+        <div class="promo-inner">
+          <div class="promo-copy">
+            <h3>Never hunt for a product again.</h3>
+            <p>GrocerEasy+ brings price alerts, stock notifications, and weekly deal digests — straight to your inbox.</p>
+          </div>
+          <button class="promo-btn">Get early access →</button>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function switchImg(src, el) {
+  document.getElementById('main-img').src = src;
+  document.querySelectorAll('.product-img-thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
